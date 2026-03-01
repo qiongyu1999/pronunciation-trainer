@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语发音练习 - Pronunciation Trainer</title>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-input: #f0f2f5;
+  --text: #1a1a2e;
+  --text-secondary: #6b7280;
+  --border: #e5e7eb;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --success: #10b981;
+  --success-bg: #d1fae5;
+  --warning: #f59e0b;
+  --warning-bg: #fef3c7;
+  --danger: #ef4444;
+  --danger-bg: #fee2e2;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.2s ease;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --bg-card: #1e293b;
+  --bg-input: #334155;
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border: #334155;
+  --primary: #818cf8;
+  --primary-hover: #6366f1;
+  --primary-light: #1e1b4b;
+  --success-bg: #064e3b;
+  --warning-bg: #78350f;
+  --danger-bg: #7f1d1d;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: white;
+}
+
+.logo h1 {
+  font-size: 22px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+}
+
+.theme-toggle:hover { border-color: var(--primary); }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-input);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.tab.active {
+  background: var(--bg-card);
+  color: var(--primary);
+  box-shadow: var(--shadow);
+}
+
+.tab:hover:not(.active) { color: var(--text); }
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+}
+
+.card + .card { margin-top: 16px; }
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .icon { font-size: 18px; }
+
+/* Text Input */
+.text-input {
+  width: 100%;
+  min-height: 120px;
+  padding: 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.8;
+  resize: vertical;
+  font-family: inherit;
+  transition: border-color var(--transition);
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.text-input::placeholder { color: var(--text-secondary); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+
+.btn-outline:hover:not(:disabled) { background: var(--primary-light); }
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) { background: #dc2626; }
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) { background: #059669; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+}
+
+.btn-ghost:hover { color: var(--text); background: var(--bg-input); }
+
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+/* Recording */
+.record-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.record-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.record-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--danger);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.record-btn::after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: var(--danger);
+  border-radius: 50%;
+  transition: all var(--transition);
+}
+
+.record-btn.recording::after {
+  border-radius: 4px;
+  width: 20px;
+  height: 20px;
+}
+
+.record-btn.recording {
+  border-color: var(--danger);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+}
+
+.record-status {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.record-status.active { color: var(--danger); font-weight: 500; }
+
+.upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.upload-area:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.upload-area input { display: none; }
+
+.divider-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.divider-text::before,
+.divider-text::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Sample Texts */
+.samples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.sample-chip {
+  padding: 6px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.sample-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* Analysis Result */
+.analysis-result {
+  line-height: 2.2;
+  font-size: 18px;
+  padding: 20px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  min-height: 80px;
+}
+
+.word-span {
+  display: inline-block;
+  padding: 2px 6px;
+  margin: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.word-correct { background: var(--success-bg); color: var(--success); }
+.word-wrong { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
+.word-partial { background: var(--warning-bg); color: var(--warning); font-weight: 600; }
+.word-pending { background: transparent; color: var(--text); }
+
+.word-span:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow);
+}
+
+.word-tooltip {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.word-span:hover .word-tooltip { display: block; }
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-dot.correct { background: var(--success); }
+.legend-dot.wrong { background: var(--danger); }
+.legend-dot.partial { background: var(--warning); }
+
+/* Stats Bar */
+.stats-bar {
+  display: flex;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  margin-top: 12px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.stat-value {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.stat-label { color: var(--text-secondary); font-size: 12px; }
+
+/* Collection */
+.collection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.collection-count {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-input);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.collection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.collection-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+
+.collection-item:hover { box-shadow: var(--shadow); }
+
+.collection-word {
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.collection-word:hover { color: var(--primary); }
+
+.collection-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.collection-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* Speed Control */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.speed-control label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.speed-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+}
+
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+}
+
+.speed-value {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: center;
+}
+
+/* Practice Mode */
+.practice-container {
+  text-align: center;
+  padding: 20px;
+}
+
+.practice-word-display {
+  font-size: 48px;
+  font-weight: 700;
+  margin: 30px 0;
+  color: var(--primary);
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.practice-progress {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.practice-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #ec4899);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.practice-feedback {
+  font-size: 20px;
+  min-height: 32px;
+  margin: 16px 0;
+  font-weight: 500;
+}
+
+.practice-feedback.correct { color: var(--success); }
+.practice-feedback.wrong { color: var(--danger); }
+
+.practice-stats {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 20px;
+}
+
+.practice-stat {
+  text-align: center;
+}
+
+.practice-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.practice-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.practice-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+/* Tab Panels */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Main Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Recognized Text Display */
+.recognized-text {
+  padding: 12px 16px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text-secondary);
+  min-height: 48px;
+  margin-top: 12px;
+  font-style: italic;
+}
+
+/* Action Buttons Row */
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Onboarding */
+.onboarding {
+  background: linear-gradient(135deg, var(--primary-light), var(--bg-card));
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.onboarding h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--primary);
+}
+
+.onboarding-steps {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.onboarding-step {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.step-text strong { color: var(--text); }
+
+.onboarding-close {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.onboarding-close:hover { color: var(--primary); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .container { padding: 12px; }
+  header { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .onboarding-steps { flex-direction: column; }
+  .practice-word-display { font-size: 36px; }
+  .stats-bar { flex-wrap: wrap; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* Browser compatibility notice */
+.compat-notice {
+  background: var(--warning-bg);
+  color: var(--warning);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  margin-bottom: 16px;
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">A</div>
+      <div>
+        <h1>Pronunciation Trainer</h1>
+        <p>AI 英语发音练习助手</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" title="切换主题">
+        <span id="themeIcon">&#9790;</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="compat-notice" id="compatNotice">
+    您的浏览器不完全支持语音识别功能，建议使用最新版 Chrome 浏览器以获得最佳体验。
+  </div>
+
+  <div class="onboarding" id="onboarding">
+    <h3>快速开始</h3>
+    <div class="onboarding-steps">
+      <div class="onboarding-step">
+        <div class="step-number">1</div>
+        <div class="step-text"><strong>输入文案</strong><br>粘贴一段英文文案，或选择示例文案</div>
+      </div>
+      <div class="onboarding-step">
+        <div class="step-number">2</div>
+        <div class="step-text"><strong>朗读录音</strong><br>点击录音按钮，大声朗读文案</div>
+      </div>
+      <div class="onboarding-step">
+        <div class="step-number">3</div>
+        <div class="step-text"><strong>查看分析</strong><br>系统自动标记发音不准确的单词</div>
+      </div>
+      <div class="onboarding-step">
+        <div class="step-number">4</div>
+        <div class="step-text"><strong>跟读练习</strong><br>收藏错误单词，进入跟读模式反复练习</div>
+      </div>
+    </div>
+    <div class="onboarding-close" id="closeOnboarding">知道了，不再显示</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="analyze">发音分析</button>
+    <button class="tab" data-tab="collection">我的收藏</button>
+    <button class="tab" data-tab="practice">跟读练习</button>
+  </div>
+
+  <!-- Tab 1: Analyze -->
+  <div class="tab-panel active" id="panel-analyze">
+    <div class="main-grid">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">&#128221;</span> 英文文案</div>
+          <textarea class="text-input" id="textInput" placeholder="在此粘贴或输入英文文案..."></textarea>
+          <div class="samples">
+            <span class="sample-chip" data-sample="0">日常对话</span>
+            <span class="sample-chip" data-sample="1">商务英语</span>
+            <span class="sample-chip" data-sample="2">科技新闻</span>
+            <span class="sample-chip" data-sample="3">经典演讲</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">&#127908;</span> 录音</div>
+          <div class="record-section">
+            <div class="record-controls">
+              <button class="record-btn" id="recordBtn" title="点击开始录音"></button>
+              <div>
+                <div class="record-status" id="recordStatus">点击红色按钮开始录音</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:4px" id="recordTimer"></div>
+              </div>
+            </div>
+            <div class="divider-text">或者</div>
+            <div class="upload-area" id="uploadArea">
+              <div>&#128193; 点击上传音频文件</div>
+              <div style="font-size:12px;margin-top:4px">.wav / .mp3 / .webm</div>
+              <input type="file" id="audioUpload" accept="audio/*">
+            </div>
+          </div>
+          <div class="recognized-text" id="recognizedText">语音识别结果将显示在这里...</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">&#128200;</span> 发音分析结果</div>
+          <div class="analysis-result" id="analysisResult">
+            <div class="empty-state">
+              <div class="icon">&#127911;</div>
+              <p>输入文案并录音后，分析结果将显示在这里</p>
+            </div>
+          </div>
+          <div class="legend" id="legend" style="display:none">
+            <div class="legend-item"><div class="legend-dot correct"></div> 发音正确</div>
+            <div class="legend-item"><div class="legend-dot partial"></div> 发音偏差</div>
+            <div class="legend-item"><div class="legend-dot wrong"></div> 未识别/错误</div>
+          </div>
+          <div class="stats-bar" id="statsBar" style="display:none">
+            <div class="stat-item">
+              <div><div class="stat-value" id="statTotal">0</div><div class="stat-label">总词数</div></div>
+            </div>
+            <div class="stat-item">
+              <div><div class="stat-value" style="color:var(--success)" id="statCorrect">0</div><div class="stat-label">正确</div></div>
+            </div>
+            <div class="stat-item">
+              <div><div class="stat-value" style="color:var(--warning)" id="statPartial">0</div><div class="stat-label">偏差</div></div>
+            </div>
+            <div class="stat-item">
+              <div><div class="stat-value" style="color:var(--danger)" id="statWrong">0</div><div class="stat-label">错误</div></div>
+            </div>
+            <div class="stat-item">
+              <div><div class="stat-value" style="color:var(--primary)" id="statAccuracy">0%</div><div class="stat-label">准确率</div></div>
+            </div>
+          </div>
+          <div class="action-row" id="analysisActions" style="display:none">
+            <button class="btn btn-primary btn-sm" id="collectAllBtn">&#11088; 收藏所有错误单词</button>
+            <button class="btn btn-outline btn-sm" id="reAnalyzeBtn">&#128260; 重新分析</button>
+            <button class="btn btn-outline btn-sm" id="speakOriginalBtn">&#128264; 朗读原文</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Collection -->
+  <div class="tab-panel" id="panel-collection">
+    <div class="card">
+      <div class="collection-header">
+        <div class="card-title" style="margin-bottom:0"><span class="icon">&#11088;</span> 我的收藏</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="collection-count" id="collectionCount">0 个单词</span>
+          <button class="btn btn-primary btn-sm" id="playAllBtn" disabled>&#128264; 一键朗读全部</button>
+          <button class="btn btn-outline btn-sm" id="stopPlayBtn" style="display:none">&#9209; 停止</button>
+          <button class="btn btn-danger btn-sm" id="clearAllBtn" disabled>&#128465; 清空</button>
+        </div>
+      </div>
+      <div class="speed-control">
+        <label>朗读语速:</label>
+        <input type="range" class="speed-slider" id="speedSlider" min="0.5" max="1.5" step="0.1" value="0.8">
+        <span class="speed-value" id="speedValue">0.8x</span>
+      </div>
+      <div class="collection-list" id="collectionList">
+        <div class="empty-state">
+          <div class="icon">&#128218;</div>
+          <p>还没有收藏的单词<br>在发音分析中点击错误单词即可收藏</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Practice -->
+  <div class="tab-panel" id="panel-practice">
+    <div class="card">
+      <div class="card-title"><span class="icon">&#127919;</span> 跟读练习</div>
+      <div class="practice-container" id="practiceContainer">
+        <div class="empty-state" id="practiceEmpty">
+          <div class="icon">&#127908;</div>
+          <p>请先在"我的收藏"中添加需要练习的单词<br>然后回到这里开始跟读练习</p>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="switchTab('collection')">去收藏单词</button>
+        </div>
+        <div id="practiceArea" style="display:none">
+          <div class="practice-progress">
+            <div class="practice-progress-bar" id="practiceProgressBar" style="width:0%"></div>
+          </div>
+          <div style="font-size:14px;color:var(--text-secondary)" id="practiceIndex">1 / 10</div>
+          <div class="practice-word-display" id="practiceWord">hello</div>
+          <div class="practice-feedback" id="practiceFeedback"></div>
+          <div class="practice-controls">
+            <button class="btn btn-outline" id="listenBtn">&#128264; 听标准发音</button>
+            <button class="btn btn-primary" id="practiceRecordBtn">&#127908; 开始跟读</button>
+            <button class="btn btn-ghost" id="skipBtn">跳过 &#8594;</button>
+          </div>
+          <div class="practice-stats" id="practiceStats">
+            <div class="practice-stat">
+              <div class="practice-stat-value" id="practiceCorrectCount">0</div>
+              <div class="practice-stat-label">正确</div>
+            </div>
+            <div class="practice-stat">
+              <div class="practice-stat-value" id="practiceWrongCount">0</div>
+              <div class="practice-stat-label">错误</div>
+            </div>
+            <div class="practice-stat">
+              <div class="practice-stat-value" id="practiceAccuracy">0%</div>
+              <div class="practice-stat-label">正确率</div>
+            </div>
+          </div>
+        </div>
+        <div id="practiceComplete" style="display:none">
+          <div class="empty-state">
+            <div class="icon">&#127881;</div>
+            <p style="font-size:20px;font-weight:600;margin-bottom:8px">练习完成！</p>
+            <p id="practiceResult"></p>
+            <div style="display:flex;gap:12px;justify-content:center;margin-top:20px">
+              <button class="btn btn-primary" id="restartPracticeBtn">&#128260; 再练一次</button>
+              <button class="btn btn-outline" onclick="switchTab('analyze')">返回分析</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// Storage Manager
+// ============================================================
+const StorageManager = {
+  KEY: 'pronunciation_trainer_collection',
+  SETTINGS_KEY: 'pronunciation_trainer_settings',
+
+  getCollection() {
+    try {
+      return JSON.parse(localStorage.getItem(this.KEY)) || [];
+    } catch { return []; }
+  },
+
+  saveCollection(collection) {
+    localStorage.setItem(this.KEY, JSON.stringify(collection));
+  },
+
+  addWord(word) {
+    const collection = this.getCollection();
+    const normalized = word.toLowerCase().trim();
+    const existing = collection.find(w => w.word === normalized);
+    if (existing) {
+      existing.count = (existing.count || 1) + 1;
+      existing.lastAdded = Date.now();
+    } else {
+      collection.push({ word: normalized, count: 1, addedAt: Date.now(), lastAdded: Date.now() });
+    }
+    this.saveCollection(collection);
+    return collection;
+  },
+
+  removeWord(word) {
+    const collection = this.getCollection().filter(w => w.word !== word.toLowerCase().trim());
+    this.saveCollection(collection);
+    return collection;
+  },
+
+  clearAll() {
+    this.saveCollection([]);
+    return [];
+  },
+
+  getSettings() {
+    try {
+      return JSON.parse(localStorage.getItem(this.SETTINGS_KEY)) || {};
+    } catch { return {}; }
+  },
+
+  saveSetting(key, value) {
+    const settings = this.getSettings();
+    settings[key] = value;
+    localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
+  }
+};
+
+// ============================================================
+// Speech Engine
+// ============================================================
+class SpeechEngine {
+  constructor() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    this.supported = !!SpeechRecognition;
+    if (this.supported) {
+      this.recognition = new SpeechRecognition();
+      this.recognition.lang = 'en-US';
+      this.recognition.continuous = true;
+      this.recognition.interimResults = true;
+      this.recognition.maxAlternatives = 3;
+    }
+    this.synth = window.speechSynthesis;
+    this.isRecognizing = false;
+    this.finalTranscript = '';
+    this.onResult = null;
+    this.onEnd = null;
+    this.onInterim = null;
+  }
+
+  startRecognition() {
+    if (!this.supported) return false;
+    this.finalTranscript = '';
+    this.isRecognizing = true;
+
+    this.recognition.onresult = (event) => {
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          this.finalTranscript += transcript + ' ';
+        } else {
+          interim += transcript;
+        }
+      }
+      if (this.onInterim) this.onInterim(this.finalTranscript + interim);
+      if (this.onResult) this.onResult(this.finalTranscript.trim());
+    };
+
+    this.recognition.onend = () => {
+      this.isRecognizing = false;
+      if (this.onEnd) this.onEnd(this.finalTranscript.trim());
+    };
+
+    this.recognition.onerror = (event) => {
+      if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        console.warn('Speech recognition error:', event.error);
+      }
+      this.isRecognizing = false;
+      if (this.onEnd) this.onEnd(this.finalTranscript.trim());
+    };
+
+    this.recognition.start();
+    return true;
+  }
+
+  stopRecognition() {
+    if (this.isRecognizing && this.recognition) {
+      this.recognition.stop();
+    }
+  }
+
+  recognizeSingleWord() {
+    return new Promise((resolve) => {
+      if (!this.supported) { resolve(''); return; }
+
+      const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      rec.lang = 'en-US';
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.maxAlternatives = 5;
+
+      let resolved = false;
+      const timeout = setTimeout(() => {
+        if (!resolved) { resolved = true; rec.stop(); resolve(''); }
+      }, 5000);
+
+      rec.onresult = (event) => {
+        clearTimeout(timeout);
+        if (!resolved) {
+          resolved = true;
+          const alternatives = [];
+          for (let i = 0; i < event.results[0].length; i++) {
+            alternatives.push(event.results[0][i].transcript.toLowerCase().trim());
+          }
+          resolve(alternatives);
+        }
+      };
+
+      rec.onerror = () => {
+        clearTimeout(timeout);
+        if (!resolved) { resolved = true; resolve([]); }
+      };
+
+      rec.onend = () => {
+        clearTimeout(timeout);
+        if (!resolved) { resolved = true; resolve([]); }
+      };
+
+      rec.start();
+    });
+  }
+
+  speak(text, rate = 0.8) {
+    return new Promise((resolve) => {
+      this.synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+
+      const voices = this.synth.getVoices();
+      const englishVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha'))
+        || voices.find(v => v.lang === 'en-US')
+        || voices.find(v => v.lang.startsWith('en'));
+      if (englishVoice) utterance.voice = englishVoice;
+
+      utterance.onend = resolve;
+      utterance.onerror = resolve;
+      this.synth.speak(utterance);
+    });
+  }
+
+  stopSpeaking() {
+    this.synth.cancel();
+  }
+}
+
+// ============================================================
+// Diff Engine
+// ============================================================
+class DiffEngine {
+  static levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+        );
+      }
+    }
+    return dp[m][n];
+  }
+
+  static normalize(text) {
+    return text.toLowerCase().replace(/[^a-z0-9'\s-]/g, '').trim();
+  }
+
+  static tokenize(text) {
+    return this.normalize(text).split(/\s+/).filter(w => w.length > 0);
+  }
+
+  static similarity(a, b) {
+    if (a === b) return 1;
+    const maxLen = Math.max(a.length, b.length);
+    if (maxLen === 0) return 1;
+    return 1 - this.levenshtein(a, b) / maxLen;
+  }
+
+  static analyze(originalText, recognizedText) {
+    const originalWords = originalText.replace(/[^a-zA-Z0-9'\s-]/g, ' ').split(/\s+/).filter(w => w.length > 0);
+    const recognizedTokens = this.tokenize(recognizedText);
+    const results = [];
+
+    let recIndex = 0;
+    for (let i = 0; i < originalWords.length; i++) {
+      const origWord = originalWords[i];
+      const origNorm = origWord.toLowerCase().replace(/[^a-z0-9'-]/g, '');
+
+      if (!origNorm) continue;
+
+      let bestMatch = null;
+      let bestSim = 0;
+      let bestIdx = -1;
+
+      const searchEnd = Math.min(recIndex + 5, recognizedTokens.length);
+      for (let j = recIndex; j < searchEnd; j++) {
+        const sim = this.similarity(origNorm, recognizedTokens[j]);
+        if (sim > bestSim) {
+          bestSim = sim;
+          bestMatch = recognizedTokens[j];
+          bestIdx = j;
+        }
+      }
+
+      let status;
+      if (bestSim >= 0.85) {
+        status = 'correct';
+        recIndex = bestIdx + 1;
+      } else if (bestSim >= 0.5) {
+        status = 'partial';
+        recIndex = bestIdx + 1;
+      } else {
+        status = 'wrong';
+      }
+
+      results.push({
+        original: origWord,
+        normalized: origNorm,
+        recognized: bestMatch || '',
+        similarity: bestSim,
+        status
+      });
+    }
+
+    return results;
+  }
+}
+
+// ============================================================
+// App
+// ============================================================
+const speechEngine = new SpeechEngine();
+
+const SAMPLE_TEXTS = [
+  "Hello, how are you doing today? I would like to order a cup of coffee please. The weather is really nice outside. Would you like to go for a walk in the park this afternoon?",
+  "Thank you for joining our meeting today. I would like to present the quarterly report. Our revenue has increased by fifteen percent compared to last year. We need to discuss the marketing strategy for the next quarter.",
+  "Artificial intelligence is transforming the way we live and work. Machine learning algorithms can now process vast amounts of data to identify patterns and make predictions. The technology continues to evolve at a remarkable pace.",
+  "I have a dream that one day this nation will rise up and live out the true meaning of its creed. We hold these truths to be self-evident, that all men are created equal."
+];
+
+let isRecording = false;
+let recordingTimer = null;
+let recordingSeconds = 0;
+let currentAnalysis = null;
+let isPlayingAll = false;
+let practiceWords = [];
+let practiceIndex = 0;
+let practiceCorrect = 0;
+let practiceWrong = 0;
+let isPracticeRecording = false;
+
+// DOM Elements
+const $ = id => document.getElementById(id);
+
+function init() {
+  if (!speechEngine.supported) {
+    $('compatNotice').style.display = 'block';
+  }
+
+  // Preload voices
+  if (speechEngine.synth) {
+    speechEngine.synth.getVoices();
+    speechEngine.synth.onvoiceschanged = () => speechEngine.synth.getVoices();
+  }
+
+  const settings = StorageManager.getSettings();
+  if (settings.theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('themeIcon').innerHTML = '&#9728;';
+  }
+  if (settings.hideOnboarding) {
+    $('onboarding').style.display = 'none';
+  }
+  if (settings.speed) {
+    $('speedSlider').value = settings.speed;
+    $('speedValue').textContent = settings.speed + 'x';
+  }
+
+  setupEventListeners();
+  renderCollection();
+}
+
+function setupEventListeners() {
+  // Theme toggle
+  $('themeToggle').addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+    $('themeIcon').innerHTML = isDark ? '&#9790;' : '&#9728;';
+    StorageManager.saveSetting('theme', isDark ? 'light' : 'dark');
+  });
+
+  // Onboarding close
+  $('closeOnboarding').addEventListener('click', () => {
+    $('onboarding').style.display = 'none';
+    StorageManager.saveSetting('hideOnboarding', true);
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  // Sample texts
+  document.querySelectorAll('.sample-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      $('textInput').value = SAMPLE_TEXTS[parseInt(chip.dataset.sample)];
+      showToast('已加载示例文案');
+    });
+  });
+
+  // Record button
+  $('recordBtn').addEventListener('click', toggleRecording);
+
+  // Upload
+  $('uploadArea').addEventListener('click', () => $('audioUpload').click());
+  $('audioUpload').addEventListener('change', handleAudioUpload);
+
+  // Analysis actions
+  $('collectAllBtn').addEventListener('click', collectAllWrongWords);
+  $('reAnalyzeBtn').addEventListener('click', () => { toggleRecording(); });
+  $('speakOriginalBtn').addEventListener('click', speakOriginalText);
+
+  // Collection actions
+  $('playAllBtn').addEventListener('click', playAllWords);
+  $('stopPlayBtn').addEventListener('click', stopPlayAll);
+  $('clearAllBtn').addEventListener('click', () => {
+    if (confirm('确定要清空所有收藏的单词吗？')) {
+      StorageManager.clearAll();
+      renderCollection();
+      showToast('已清空所有收藏');
+    }
+  });
+
+  // Speed slider
+  $('speedSlider').addEventListener('input', (e) => {
+    $('speedValue').textContent = e.target.value + 'x';
+    StorageManager.saveSetting('speed', e.target.value);
+  });
+
+  // Practice buttons
+  $('listenBtn').addEventListener('click', () => {
+    const word = practiceWords[practiceIndex]?.word;
+    if (word) speechEngine.speak(word, parseFloat($('speedSlider').value));
+  });
+  $('practiceRecordBtn').addEventListener('click', practiceRecord);
+  $('skipBtn').addEventListener('click', practiceNext);
+  $('restartPracticeBtn').addEventListener('click', startPractice);
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
+
+  if (tabName === 'collection') renderCollection();
+  if (tabName === 'practice') checkPracticeReady();
+}
+
+// ============================================================
+// Recording
+// ============================================================
+function toggleRecording() {
+  if (!speechEngine.supported) {
+    showToast('您的浏览器不支持语音识别，请使用 Chrome');
+    return;
+  }
+
+  const text = $('textInput').value.trim();
+  if (!text && !isRecording) {
+    showToast('请先输入英文文案');
+    $('textInput').focus();
+    return;
+  }
+
+  if (isRecording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  isRecording = true;
+  $('recordBtn').classList.add('recording');
+  $('recordStatus').textContent = '正在录音，请朗读文案...';
+  $('recordStatus').classList.add('active');
+  $('recognizedText').textContent = '正在识别...';
+
+  recordingSeconds = 0;
+  recordingTimer = setInterval(() => {
+    recordingSeconds++;
+    const min = Math.floor(recordingSeconds / 60);
+    const sec = recordingSeconds % 60;
+    $('recordTimer').textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+  }, 1000);
+
+  speechEngine.onInterim = (text) => {
+    $('recognizedText').textContent = text || '正在识别...';
+  };
+
+  speechEngine.onEnd = (finalText) => {
+    if (isRecording) {
+      isRecording = false;
+      finishRecording(finalText);
+    }
+  };
+
+  speechEngine.startRecognition();
+}
+
+function stopRecording() {
+  isRecording = false;
+  speechEngine.stopRecognition();
+
+  clearInterval(recordingTimer);
+  $('recordBtn').classList.remove('recording');
+  $('recordStatus').textContent = '录音结束，正在分析...';
+  $('recordStatus').classList.remove('active');
+  $('recordTimer').textContent = '';
+
+  setTimeout(() => {
+    finishRecording(speechEngine.finalTranscript.trim());
+  }, 500);
+}
+
+function finishRecording(recognizedText) {
+  clearInterval(recordingTimer);
+  $('recordBtn').classList.remove('recording');
+  $('recordStatus').textContent = '分析完成！点击红色按钮可重新录音';
+  $('recordStatus').classList.remove('active');
+  $('recordTimer').textContent = '';
+
+  $('recognizedText').textContent = recognizedText || '（未识别到任何内容，请重试）';
+
+  if (recognizedText) {
+    runAnalysis(recognizedText);
+  }
+}
+
+// ============================================================
+// Audio Upload
+// ============================================================
+function handleAudioUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const text = $('textInput').value.trim();
+  if (!text) {
+    showToast('请先输入英文文案');
+    $('textInput').focus();
+    return;
+  }
+
+  if (!speechEngine.supported) {
+    showToast('您的浏览器不支持语音识别');
+    return;
+  }
+
+  showToast('音频上传成功，请点击录音按钮并播放音频（Web Speech API 限制，需通过麦克风输入）');
+  e.target.value = '';
+}
+
+// ============================================================
+// Analysis
+// ============================================================
+function runAnalysis(recognizedText) {
+  const originalText = $('textInput').value.trim();
+  if (!originalText) return;
+
+  currentAnalysis = DiffEngine.analyze(originalText, recognizedText);
+  renderAnalysis(currentAnalysis);
+}
+
+function renderAnalysis(results) {
+  const container = $('analysisResult');
+  container.innerHTML = '';
+
+  let correct = 0, partial = 0, wrong = 0;
+
+  results.forEach((r, idx) => {
+    const span = document.createElement('span');
+    span.className = `word-span word-${r.status}`;
+    span.textContent = r.original;
+    span.dataset.index = idx;
+
+    const tooltip = document.createElement('span');
+    tooltip.className = 'word-tooltip';
+    if (r.status === 'correct') {
+      tooltip.textContent = '发音正确 ✓';
+      correct++;
+    } else if (r.status === 'partial') {
+      tooltip.textContent = `识别为: "${r.recognized}" (相似度: ${Math.round(r.similarity * 100)}%)`;
+      partial++;
+    } else {
+      tooltip.textContent = '未能识别，点击收藏';
+      wrong++;
+    }
+    span.appendChild(tooltip);
+
+    span.addEventListener('click', () => {
+      speechEngine.speak(r.normalized, parseFloat($('speedSlider').value));
+      if (r.status !== 'correct') {
+        StorageManager.addWord(r.normalized);
+        renderCollection();
+        showToast(`"${r.normalized}" 已收藏`);
+      }
+    });
+
+    container.appendChild(span);
+    container.appendChild(document.createTextNode(' '));
+  });
+
+  const total = results.length;
+  const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  $('statTotal').textContent = total;
+  $('statCorrect').textContent = correct;
+  $('statPartial').textContent = partial;
+  $('statWrong').textContent = wrong;
+  $('statAccuracy').textContent = accuracy + '%';
+
+  $('legend').style.display = 'flex';
+  $('statsBar').style.display = 'flex';
+  $('analysisActions').style.display = 'flex';
+}
+
+function collectAllWrongWords() {
+  if (!currentAnalysis) return;
+  let count = 0;
+  currentAnalysis.forEach(r => {
+    if (r.status !== 'correct') {
+      StorageManager.addWord(r.normalized);
+      count++;
+    }
+  });
+  renderCollection();
+  showToast(`已收藏 ${count} 个错误单词`);
+}
+
+function speakOriginalText() {
+  const text = $('textInput').value.trim();
+  if (text) speechEngine.speak(text, parseFloat($('speedSlider').value));
+}
+
+// ============================================================
+// Collection
+// ============================================================
+function renderCollection() {
+  const collection = StorageManager.getCollection();
+  const list = $('collectionList');
+  const count = $('collectionCount');
+
+  count.textContent = `${collection.length} 个单词`;
+  $('playAllBtn').disabled = collection.length === 0;
+  $('clearAllBtn').disabled = collection.length === 0;
+
+  if (collection.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">&#128218;</div>
+        <p>还没有收藏的单词<br>在发音分析中点击错误单词即可收藏</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  collection.sort((a, b) => (b.lastAdded || 0) - (a.lastAdded || 0));
+
+  collection.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'collection-item';
+    div.innerHTML = `
+      <div>
+        <span class="collection-word">${item.word}</span>
+        <div class="collection-meta">错误 ${item.count} 次</div>
+      </div>
+      <div class="collection-actions">
+        <button class="btn btn-ghost btn-sm speak-word-btn" title="朗读">&#128264;</button>
+        <button class="btn btn-ghost btn-sm remove-word-btn" title="删除" style="color:var(--danger)">&#128465;</button>
+      </div>`;
+
+    div.querySelector('.collection-word').addEventListener('click', () => {
+      speechEngine.speak(item.word, parseFloat($('speedSlider').value));
+    });
+
+    div.querySelector('.speak-word-btn').addEventListener('click', () => {
+      speechEngine.speak(item.word, parseFloat($('speedSlider').value));
+    });
+
+    div.querySelector('.remove-word-btn').addEventListener('click', () => {
+      StorageManager.removeWord(item.word);
+      renderCollection();
+      showToast(`"${item.word}" 已移除`);
+    });
+
+    list.appendChild(div);
+  });
+}
+
+async function playAllWords() {
+  const collection = StorageManager.getCollection();
+  if (collection.length === 0) return;
+
+  isPlayingAll = true;
+  $('playAllBtn').style.display = 'none';
+  $('stopPlayBtn').style.display = 'inline-flex';
+
+  const rate = parseFloat($('speedSlider').value);
+
+  for (let i = 0; i < collection.length; i++) {
+    if (!isPlayingAll) break;
+
+    const items = $('collectionList').querySelectorAll('.collection-item');
+    if (items[i]) {
+      items[i].style.background = 'var(--primary-light)';
+      items[i].style.borderLeft = '3px solid var(--primary)';
+    }
+
+    await speechEngine.speak(collection[i].word, rate);
+
+    if (items[i]) {
+      items[i].style.background = '';
+      items[i].style.borderLeft = '';
+    }
+
+    if (isPlayingAll) {
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  }
+
+  stopPlayAll();
+}
+
+function stopPlayAll() {
+  isPlayingAll = false;
+  speechEngine.stopSpeaking();
+  $('playAllBtn').style.display = 'inline-flex';
+  $('stopPlayBtn').style.display = 'none';
+}
+
+// ============================================================
+// Practice Mode
+// ============================================================
+function checkPracticeReady() {
+  const collection = StorageManager.getCollection();
+  if (collection.length === 0) {
+    $('practiceEmpty').style.display = 'block';
+    $('practiceArea').style.display = 'none';
+    $('practiceComplete').style.display = 'none';
+  } else {
+    startPractice();
+  }
+}
+
+function startPractice() {
+  practiceWords = [...StorageManager.getCollection()];
+  if (practiceWords.length === 0) {
+    checkPracticeReady();
+    return;
+  }
+
+  // Shuffle
+  for (let i = practiceWords.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [practiceWords[i], practiceWords[j]] = [practiceWords[j], practiceWords[i]];
+  }
+
+  practiceIndex = 0;
+  practiceCorrect = 0;
+  practiceWrong = 0;
+
+  $('practiceEmpty').style.display = 'none';
+  $('practiceArea').style.display = 'block';
+  $('practiceComplete').style.display = 'none';
+
+  showPracticeWord();
+}
+
+function showPracticeWord() {
+  if (practiceIndex >= practiceWords.length) {
+    finishPractice();
+    return;
+  }
+
+  const word = practiceWords[practiceIndex].word;
+  const total = practiceWords.length;
+
+  $('practiceWord').textContent = word;
+  $('practiceIndex').textContent = `${practiceIndex + 1} / ${total}`;
+  $('practiceProgressBar').style.width = `${((practiceIndex) / total) * 100}%`;
+  $('practiceFeedback').textContent = '';
+  $('practiceFeedback').className = 'practice-feedback';
+  $('practiceRecordBtn').disabled = false;
+
+  updatePracticeStats();
+}
+
+function updatePracticeStats() {
+  const total = practiceCorrect + practiceWrong;
+  $('practiceCorrectCount').textContent = practiceCorrect;
+  $('practiceWrongCount').textContent = practiceWrong;
+  $('practiceAccuracy').textContent = total > 0 ? Math.round((practiceCorrect / total) * 100) + '%' : '0%';
+}
+
+async function practiceRecord() {
+  if (!speechEngine.supported) {
+    showToast('您的浏览器不支持语音识别');
+    return;
+  }
+
+  if (isPracticeRecording) return;
+  isPracticeRecording = true;
+
+  $('practiceRecordBtn').textContent = '🎤 正在听...';
+  $('practiceRecordBtn').disabled = true;
+  $('practiceFeedback').textContent = '请朗读这个单词...';
+  $('practiceFeedback').className = 'practice-feedback';
+
+  const targetWord = practiceWords[practiceIndex].word.toLowerCase();
+  const alternatives = await speechEngine.recognizeSingleWord();
+
+  isPracticeRecording = false;
+  $('practiceRecordBtn').innerHTML = '&#127908; 开始跟读';
+  $('practiceRecordBtn').disabled = false;
+
+  if (!alternatives || alternatives.length === 0) {
+    $('practiceFeedback').textContent = '未识别到声音，请再试一次';
+    $('practiceFeedback').className = 'practice-feedback wrong';
+    return;
+  }
+
+  let matched = false;
+  for (const alt of alternatives) {
+    const words = alt.split(/\s+/);
+    for (const w of words) {
+      if (DiffEngine.similarity(w.toLowerCase(), targetWord) >= 0.8) {
+        matched = true;
+        break;
+      }
+    }
+    if (matched) break;
+  }
+
+  if (matched) {
+    $('practiceFeedback').textContent = '发音正确！';
+    $('practiceFeedback').className = 'practice-feedback correct';
+    practiceCorrect++;
+    updatePracticeStats();
+    setTimeout(() => practiceNext(), 1200);
+  } else {
+    $('practiceFeedback').textContent = `识别为: "${alternatives[0]}"，请再试一次`;
+    $('practiceFeedback').className = 'practice-feedback wrong';
+    practiceWrong++;
+    updatePracticeStats();
+  }
+}
+
+function practiceNext() {
+  practiceIndex++;
+  showPracticeWord();
+}
+
+function finishPractice() {
+  $('practiceArea').style.display = 'none';
+  $('practiceComplete').style.display = 'block';
+  $('practiceProgressBar').style.width = '100%';
+
+  const total = practiceCorrect + practiceWrong;
+  const accuracy = total > 0 ? Math.round((practiceCorrect / total) * 100) : 0;
+  $('practiceResult').innerHTML = `
+    共练习 <strong>${practiceWords.length}</strong> 个单词，
+    正确 <strong style="color:var(--success)">${practiceCorrect}</strong> 次，
+    错误 <strong style="color:var(--danger)">${practiceWrong}</strong> 次，
+    正确率 <strong style="color:var(--primary)">${accuracy}%</strong>
+  `;
+}
+
+// ============================================================
+// Toast
+// ============================================================
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// Init
+// ============================================================
+init();
+</script>
+</body>
+</html>
